@@ -1,3 +1,24 @@
+//! Expression tree evaluator.
+//!
+//! Two public functions:
+//!
+//! - [`eval_expr`] — recursively evaluates an [`Expr`] tree to `f64`.
+//!   All `Var` nodes must have a binding in the provided map.
+//!   `Const` and `ExprRef` nodes are errors — they must be resolved before calling.
+//!
+//! - [`eval_bool`] — recursively evaluates a [`BoolExpr`] tree to `bool`.
+//!   Delegates to `eval_expr` for the numeric children of `Relation` nodes.
+//!   `ExprRef` nodes are errors — they must be inlined before calling.
+//!
+//! ## Operator reference
+//!
+//! Arithmetic (`BinOp`): `Add` (+), `Sub` (−), `Mul` (×), `Div` (÷), `Mod` (%), `Pow` (^)
+//! Relational (`Relation`): `Eq` (=), `Ne` (≠), `Lt` (<), `Gt` (>), `Lte` (≤), `Gte` (≥)
+//! Logical (`BoolExpr` variants): `And`, `Or`, `Not`
+//!
+//! `Eq` uses an epsilon comparison (`(l - r).abs() < f64::EPSILON`) rather than
+//! exact equality to account for floating-point rounding.
+
 use std::collections::HashMap;
 use crate::error::EvalError;
 use crate::types::{

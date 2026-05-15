@@ -1,3 +1,16 @@
+//! POST /solve/feasibility — check whether a set of constraints can be satisfied.
+//!
+//! Accepts a list of BoolExpr constraints, a bindings map, and an optional
+//! point (additional bindings to test for membership).
+//!
+//! With point: evaluates all constraints at the point, reports which are violated.
+//! Without point: returns a description of the constraint set only.
+//!   (Full LP feasibility detection — finding whether any feasible point exists —
+//!    is deferred. Supply a candidate point to check membership.)
+//!
+//! Request:  { "constraints": [<BoolExpr>, ...], "bindings": {...}, "point"?: {...} }
+//! Response: { "feasible": bool, "violations": [...], "contains_point"?: bool, ... }
+
 use axum::Json;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;

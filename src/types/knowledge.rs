@@ -1,3 +1,29 @@
+//! Knowledge store types — the entities stored in the mathematical world model.
+//!
+//! These types are used by the TypeScript resolution pipeline to prepare expression
+//! trees before calling the solver. The solver itself does not query the knowledge
+//! store — all references must be resolved by the caller before any solver endpoint
+//! is invoked.
+//!
+//! ## Key types
+//!
+//! - [`NamedExpression`] — a stored, reusable mathematical structure. May be a
+//!   sub-expression (`½mv²`), a full equation (`KE = ½mv²`), or a constraint.
+//!   The root of `expr` determines which: `StoredExpr::Numeric` for sub-expressions,
+//!   `StoredExpr::Boolean` for equations and constraints.
+//!
+//! - [`Variable`] — a canonical named quantity. Every `Var` node in an expression
+//!   tree holds a `VariableId` that references one of these records. The canonical
+//!   unit determines what unit all input bindings must be converted to before solving.
+//!
+//! - [`Constant`] — a named physical or mathematical constant with a fixed value
+//!   (e.g. gravitational acceleration `g = 9.81 m/s²`). `Const` nodes in expression
+//!   trees are replaced with `Num(constant.value)` during the resolution step.
+//!
+//! - [`Unit`] / [`UnitConversion`] — unit definitions and conversion factors.
+//!   Conversion formula: `canonical_value = input_value * factor + offset`.
+//!   The offset is non-zero only for affine scales (e.g. Celsius ↔ Fahrenheit).
+
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use crate::types::{

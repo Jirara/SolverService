@@ -1,3 +1,23 @@
+//! Scenario evaluator — evaluates a batch of expressions against a variable binding map.
+//!
+//! Used to test hypothetical variable assignments against a set of expressions —
+//! both numeric ("what is KE given these values?") and boolean ("does stress ≤ yield?").
+//! Each expression is tagged with a caller-provided `id` string so results can be
+//! matched back to the inputs.
+//!
+//! Unlike the other solvers, this never returns an error. Evaluation failures
+//! (unresolved variables, division by zero) are captured per-entry as `violation`
+//! strings rather than propagating as `Result` errors. This allows a mixed batch
+//! of valid and invalid expressions to be evaluated in one call.
+//!
+//! ## Input format
+//!
+//! Each [`ScenarioEntry`] contains:
+//! - `id` — caller-assigned string identifier
+//! - `expr` — a [`SolverExpr`] which is either `Numeric(Expr)` or `Boolean(BoolExpr)`
+//!
+//! Serialised as: `{ "id": "ke", "expr": { "kind": "Numeric", "expr": { "t": "Num", "v": 9.0 } } }`
+
 use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
 use crate::solver::eval::{eval_bool, eval_expr};

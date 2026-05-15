@@ -1,3 +1,13 @@
+//! Typed ID wrappers for all canonical entity references.
+//!
+//! Each entity in the knowledge store (variables, constants, expressions, units)
+//! has its own ID type. Using distinct newtypes instead of plain `Uuid` or `String`
+//! means the compiler catches cases where an ID of the wrong type is passed —
+//! a `VariableId` cannot be used where a `ConstantId` is expected.
+//!
+//! All ID types serialise as plain UUID strings (via `#[serde(transparent)]`),
+//! so they are interchangeable with `string` on the TypeScript side.
+
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

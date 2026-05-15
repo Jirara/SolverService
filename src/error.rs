@@ -1,3 +1,22 @@
+//! Error types for the solver service.
+//!
+//! Three levels of error:
+//!
+//! - [`EvalError`] — produced during expression tree evaluation. Covers unresolved
+//!   nodes (variables not in bindings, constants not yet substituted, ExprRef not
+//!   yet inlined) and arithmetic errors (division by zero, wrong operator category).
+//!
+//! - [`SolveError`] — produced by the solver modules. Wraps `EvalError` and adds
+//!   solver-specific failures: non-linear expressions, underdetermined systems,
+//!   no solution, unresolved references.
+//!
+//! - [`AppError`] — the Axum-compatible HTTP error response. Converts a `SolveError`
+//!   into a 422 Unprocessable Entity response with a machine-readable `error` code
+//!   and a human-readable `detail` string:
+//!   ```json
+//!   { "error": "unresolved_variable", "detail": "unresolved variable: <uuid>" }
+//!   ```
+
 use thiserror::Error;
 use axum::{http::StatusCode, response::{IntoResponse, Response}, Json};
 use serde_json::json;

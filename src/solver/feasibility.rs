@@ -1,3 +1,28 @@
+//! Feasibility checker — evaluates whether a set of constraints can be satisfied.
+//!
+//! Takes a slice of `BoolExpr` constraints and an optional `point` (a map of
+//! variable bindings). Two operating modes:
+//!
+//! ## With a point
+//!
+//! Evaluates every constraint at the given point. Reports:
+//! - `feasible: true` if all constraints hold at the point
+//! - `feasible: false` with a list of violations if any constraint fails
+//! - `contains_point: Some(bool)` indicating whether the point is in the feasible region
+//!
+//! ## Without a point
+//!
+//! Returns a description of the constraint set. Full LP feasibility detection
+//! (finding whether any feasible point exists at all) is deferred — supply a
+//! candidate point to check membership.
+//!
+//! ## Operator reference
+//!
+//! Relational operators used in constraints:
+//! `Lte` (≤), `Gte` (≥), `Lt` (<), `Gt` (>), `Eq` (=), `Ne` (≠)
+//!
+//! Compound constraints use `And`, `Or`, `Not` from [`BoolExpr`].
+
 use std::collections::HashMap;
 use crate::error::SolveError;
 use crate::solver::eval::eval_bool;

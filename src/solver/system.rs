@@ -1,3 +1,25 @@
+//! Linear system solver using LU decomposition.
+//!
+//! Solves a system of linear equations `Ax = b` for a set of unknown variables,
+//! given a list of `BoolExpr::Relation { op: Eq, .. }` equations and a map of
+//! already-known variable values.
+//!
+//! ## Algorithm
+//!
+//! Each equation is reduced to a [`LinearForm`]: a map of `{ VariableId → coefficient }`
+//! plus a constant term, representing `Σ(coef×var) + constant = 0`.
+//! The first `n` equations (where `n` = number of unknowns) are assembled into
+//! an `n×n` coefficient matrix `A` and right-hand side vector `b`.
+//! `nalgebra`'s LU decomposition solves `Ax = b`.
+//!
+//! ## Limitations
+//!
+//! - Linear equations only. Non-linear expressions (variable × variable, variable^n
+//!   where n ≠ 1) return [`SolveError::NonLinear`].
+//! - Exactly `n` equations are used for `n` unknowns. Additional equations are ignored.
+//!   Contradictory overdetermined systems are not detected — the first `n` equations win.
+//! - Singular matrices (no unique solution) return [`SolveError::NoSolution`].
+
 use std::collections::HashMap;
 use crate::error::SolveError;
 use crate::types::{

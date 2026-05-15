@@ -1,3 +1,16 @@
+//! POST /solve/system — solve a system of linear equations for unknown variables.
+//!
+//! Accepts a list of BoolExpr equations (each must be Relation { op: Eq }),
+//! a map of already-known variable bindings, and a list of unknown VariableIds.
+//! Returns a solution map { VariableId -> f64 }.
+//!
+//! Equations must be linear — non-linear expressions return 422 non_linear.
+//! Need exactly as many equations as unknowns — fewer returns 422 underdetermined.
+//! Singular systems (no unique solution) return 422 no_solution.
+//!
+//! Request:  { "equations": [<BoolExpr>, ...], "bindings": {...}, "unknowns": ["<uuid>", ...] }
+//! Response: { "solution": { "<uuid>": <f64>, ... } }
+
 use axum::Json;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;

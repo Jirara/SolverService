@@ -1,3 +1,16 @@
+//! POST /solve/scenario — evaluate a batch of expressions against hypothetical bindings.
+//!
+//! Each expression is tagged with a caller-provided id string. Both numeric
+//! expressions ("what is KE?") and boolean constraints ("is stress <= yield?") 
+//! can be mixed in one request.
+//!
+//! Never returns an HTTP error for evaluation failures — failures are recorded
+//! per-entry as violation strings so a mixed batch always returns 200 with
+//! per-expression results.
+//!
+//! Request:  { "expressions": [{ "id": str, "expr": <SolverExpr> }, ...], "bindings": {...} }
+//! Response: { "results": [{ "id": str, "holds": bool, "value"?: f64, "violation"?: str }] }
+
 use axum::Json;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;

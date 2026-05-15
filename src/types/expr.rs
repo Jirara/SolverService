@@ -1,3 +1,38 @@
+//! Expression tree types — the mathematical representation used throughout the solver.
+//!
+//! Two tree types cover the full range of mathematical expressions:
+//!
+//! - [`Expr`] — a numeric expression; evaluates to `f64`.
+//!   Leaves: `Num` (literal), `Var` (variable by canonical ID), `Const` (constant by canonical ID).
+//!   Branches: `BinOp` (arithmetic), `Neg` (unary minus), `ExprRef` (named expression reference).
+//!
+//! - [`BoolExpr`] — a boolean expression; evaluates to `bool`.
+//!   Leaves: `ExprRef` (reference to a boolean-rooted named expression).
+//!   Branches: `Relation` (comparison of two `Expr`), `And`, `Or`, `Not`.
+//!
+//! [`Op`] is a single unified enum covering all three operator categories:
+//!   - Arithmetic: `Add`, `Sub`, `Mul`, `Div`, `Mod`, `Pow`
+//!   - Relational: `Eq` (=), `Ne` (≠), `Lt` (<), `Gt` (>), `Lte` (≤), `Gte` (≥)
+//!   - Logical:    `And`, `Or`, `Not`
+//!
+//! In practice each operator is only valid in one context — arithmetic ops in `BinOp`,
+//! relational ops in `Relation`, logical ops in the `And`/`Or`/`Not` variants —
+//! but they share one enum to avoid three separate types at every call site.
+//!
+//! ## Serde format
+//!
+//! Both enums use `#[serde(tag = "t", content = "v")]`, producing compact JSON:
+//! ```json
+//! { "t": "Num", "v": 42.0 }
+//! { "t": "Var", "v": "uuid-string" }
+//! { "t": "BinOp", "v": { "op": "add", "left": {...}, "right": {...} } }
+//! { "t": "Relation", "v": { "op": "lte", "left": {...}, "right": {...} } }
+//! ```
+//!
+//! `ExprRef` nodes must be resolved (inlined) before the solver is called.
+//! `Const` nodes must be substituted with their numeric value before the solver is called.
+//! A fully resolved tree contains only `Num`, `Var`, `BinOp`, and `Neg` nodes.
+
 use serde::{Deserialize, Serialize};
 use crate::types::ids::{ConstantId, ExpressionId, VariableId};
 

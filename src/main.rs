@@ -1,3 +1,31 @@
+//! Solver Service — stateless Rust/Axum HTTP service for mathematical computation.
+//!
+//! Receives fully-resolved expression trees from the TypeScript resolution pipeline
+//! and returns computed results. Has no database connection — all ExprRef and Const
+//! nodes must be resolved by the caller before any endpoint is invoked.
+//!
+//! ## Endpoints
+//!
+//! | Method | Path                | Purpose                                      |
+//! |--------|---------------------|----------------------------------------------|
+//! | GET    | /health             | Liveness check                               |
+//! | POST   | /solve/expr         | Evaluate a single numeric expression         |
+//! | POST   | /solve/system       | Solve a system of linear equations           |
+//! | POST   | /solve/feasibility  | Check constraint satisfaction at a point     |
+//! | POST   | /solve/scenario     | Evaluate a batch of expressions              |
+//!
+//! ## Error format
+//!
+//! All 4xx responses use `{ "error": "snake_case_code", "detail": "human message" }`.
+//! Mathematical failures (underdetermined, no solution, non-linear) are 422.
+//! Infrastructure failures are 500.
+//!
+//! ## Running
+//!
+//! ```bash
+//! PORT=4000 cargo run
+//! ```
+
 mod error;
 mod types;
 mod solver;
